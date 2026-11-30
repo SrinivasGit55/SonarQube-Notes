@@ -13,7 +13,7 @@ The examples use:
 
 | Component | Version / Configuration |
 |---|---|
-| SonarQube Server | 2026.5.5 LTA |
+| SonarQube Community Build | 26.11.0.134175 |
 | Java | JDK 21 |
 | PostgreSQL | 16 |
 | SonarQube web port | 9000 |
@@ -314,20 +314,20 @@ This user will own the SonarQube installation and its working directories.
 
 ## 8. Download and extract SonarQube Server
 
-Download the SonarQube Server 2026.5.5 LTA ZIP distribution from the official SonarSource download page.
+Download the SonarQube Community Build 26.11.0.134175 ZIP distribution from the official SonarSource download page.
 
-Use the actual download URL provided by the official download page:
+Download and save the archive with its release-specific filename:
 
 ```bash
 cd /tmp
 
-wget -O sonarqube.zip "<OFFICIAL_SONARQUBE_ZIP_DOWNLOAD_URL>"
+wget -O sonarqube-26.11.0.134175.zip https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-26.11.0.134175.zip
 ```
 
 Extract the archive:
 
 ```bash
-unzip sonarqube.zip
+unzip sonarqube-26.11.0.134175.zip
 ```
 
 The extracted directory name may include the release and build information.
@@ -338,10 +338,10 @@ Move the extracted SonarQube directory to:
 /opt/sonarqube
 ```
 
-For example, if the extracted directory is named `sonarqube-2026.5.5.XXXXX`:
+For example, if the extracted directory is named `sonarqube-26.11.0.134175`:
 
 ```bash
-sudo mv sonarqube-2026.5.5.XXXXX /opt/sonarqube
+sudo mv sonarqube-26.11.0.134175 /opt/sonarqube
 ```
 
 Replace the example directory name with the actual extracted directory name.
@@ -792,20 +792,20 @@ The SonarQube application must run as this dedicated user, not as root.
 
 ## 20. Download and extract SonarQube
 
-Download the SonarQube Server 2026.5.5 LTA ZIP distribution from the official SonarSource download page.
+Download the SonarQube Community Build 26.11.0.134175 ZIP distribution from the official SonarSource download page.
 
-Example:
+Download the official release archive:
 
 ```bash
 cd /tmp
 
-wget -O sonarqube.zip "<OFFICIAL_SONARQUBE_ZIP_DOWNLOAD_URL>"
+wget -O sonarqube-26.11.0.134175.zip https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-26.11.0.134175.zip
 ```
 
 Extract the archive:
 
 ```bash
-unzip sonarqube.zip
+unzip sonarqube-26.11.0.134175.zip
 ```
 
 Move the extracted directory to:
@@ -817,7 +817,7 @@ Move the extracted directory to:
 For example:
 
 ```bash
-sudo mv sonarqube-2026.5.5.XXXXX /opt/sonarqube
+sudo mv sonarqube-26.11.0.134175 /opt/sonarqube
 ```
 
 Replace the example directory name with the actual extracted directory name.
