@@ -42,7 +42,7 @@ The scanner does not need to run on the same machine as the SonarQube Server. Fo
 
 ### Lab architecture
 
-\`\`\`text
+```text
 Developer
    |
    v
@@ -62,7 +62,7 @@ SonarQube Server (Ubuntu)
    |
    v
 SonarQube Web Interface
-\`\`\`
+```
 
 For a small lab, PostgreSQL can run on the same EC2 instance or VM. For production, a separate database host or managed database is generally preferable.
 
@@ -70,28 +70,28 @@ For a small lab, PostgreSQL can run on the same EC2 instance or VM. For producti
 
 Update the package information and installed packages:
 
-\`\`\`bash
+```bash
 sudo apt update
 sudo apt upgrade -y
-\`\`\`
+```
 
 Install the required utilities:
 
-\`\`\`bash
+```bash
 sudo apt install -y wget curl unzip ca-certificates
-\`\`\`
+```
 
 Check the operating system:
 
-\`\`\`bash
+```bash
 cat /etc/os-release
-\`\`\`
+```
 
 Check the system architecture:
 
-\`\`\`bash
+```bash
 uname -m
-\`\`\`
+```
 
 The examples below assume a 64-bit x86 Ubuntu system.
 
@@ -112,54 +112,54 @@ SonarQube Server 2026.5 requires a full JDK. A JRE-only installation is not suff
 
 Install Java 21:
 
-\`\`\`bash
+```bash
 sudo apt install -y openjdk-21-jdk
-\`\`\`
+```
 
 Verify Java:
 
-\`\`\`bash
+```bash
 java -version
-\`\`\`
+```
 
 Verify the Java compiler:
 
-\`\`\`bash
+```bash
 javac -version
-\`\`\`
+```
 
 Check the Java installation path:
 
-\`\`\`bash
+```bash
 readlink -f "$(which java)"
-\`\`\`
+```
 
 Check the Java environment variable:
 
-\`\`\`bash
+```bash
 echo "$JAVA_HOME"
-\`\`\`
+```
 
-If \`JAVA_HOME\` is not configured, determine the JDK path:
+If `JAVA_HOME` is not configured, determine the JDK path:
 
-\`\`\`bash
+```bash
 dirname "$(dirname "$(readlink -f "$(which javac)")")"
-\`\`\`
+```
 
 For example, the path may be:
 
-\`\`\`text
+```text
 /usr/lib/jvm/java-21-openjdk-amd64
-\`\`\`
+```
 
 Configure it for the current shell if required:
 
-\`\`\`bash
+```bash
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 export PATH=$JAVA_HOME/bin:$PATH
-\`\`\`
+```
 
-For a persistent configuration, add the environment variables to \`/etc/environment\` or configure them directly in the SonarQube systemd service.
+For a persistent configuration, add the environment variables to `/etc/environment` or configure them directly in the SonarQube systemd service.
 
 **Important distinction:**
 
@@ -175,73 +175,73 @@ SonarQube requires a supported external database for persistent application data
 
 Install PostgreSQL:
 
-\`\`\`bash
+```bash
 sudo apt install -y postgresql-16 postgresql-client-16
-\`\`\`
+```
 
 Check the PostgreSQL version:
 
-\`\`\`bash
+```bash
 psql --version
-\`\`\`
+```
 
 Check the service:
 
-\`\`\`bash
+```bash
 sudo systemctl status postgresql
-\`\`\`
+```
 
 If it is not running:
 
-\`\`\`bash
+```bash
 sudo systemctl enable --now postgresql
-\`\`\`
+```
 
 ### 5.1 Create the SonarQube database and user
 
 Open the PostgreSQL command-line interface:
 
-\`\`\`bash
+```bash
 sudo -u postgres psql
-\`\`\`
+```
 
 Create a dedicated database user:
 
-\`\`\`sql
+```sql
 CREATE USER sonarqube WITH ENCRYPTED PASSWORD 'REPLACE_WITH_A_STRONG_PASSWORD';
-\`\`\`
+```
 
 Create the database:
 
-\`\`\`sql
+```sql
 CREATE DATABASE sonarqube OWNER sonarqube;
-\`\`\`
+```
 
 Exit PostgreSQL:
 
-\`\`\`sql
+```sql
 \\q
-\`\`\`
+```
 
 Test the database connection:
 
-\`\`\`bash
+```bash
 psql -h 127.0.0.1 -U sonarqube -d sonarqube
-\`\`\`
+```
 
 Enter the database user's password when prompted.
 
 Check the database connection:
 
-\`\`\`sql
+```sql
 SELECT current_database(), current_user;
-\`\`\`
+```
 
 Exit:
 
-\`\`\`sql
+```sql
 \\q
-\`\`\`
+```
 
 ### Why use a separate database user?
 
@@ -249,7 +249,7 @@ The SonarQube application should connect using its own database account rather t
 
 This follows the principle of least privilege and prevents the application from unnecessarily receiving administrative database permissions.
 
-**Important:** Keep the PostgreSQL database port private. If the database is on the same machine, SonarQube can connect through \`127.0.0.1\`; there is no reason to expose port 5432 publicly.
+**Important:** Keep the PostgreSQL database port private. If the database is on the same machine, SonarQube can connect through `127.0.0.1`; there is no reason to expose port 5432 publicly.
 
 ## 6. Configure Linux prerequisites for Elasticsearch
 
@@ -259,40 +259,40 @@ Elasticsearch requires certain Linux kernel and process limits. If these require
 
 Create a configuration file:
 
-\`\`\`bash
+```bash
 sudo nano /etc/sysctl.d/99-sonarqube.conf
-\`\`\`
+```
 
 Add:
 
-\`\`\`text
+```text
 vm.max_map_count=524288
 fs.file-max=131072
-\`\`\`
+```
 
 Apply the configuration:
 
-\`\`\`bash
+```bash
 sudo sysctl --system
-\`\`\`
+```
 
 Verify the values:
 
-\`\`\`bash
+```bash
 sysctl vm.max_map_count
 sysctl fs.file-max
-\`\`\`
+```
 
 Expected minimum values:
 
-\`\`\`text
+```text
 vm.max_map_count = 524288
 fs.file-max = 131072
-\`\`\`
+```
 
 The SonarQube service also requires suitable process limits. These will be configured in its systemd service file.
 
-Elasticsearch also requires read and write access to \`/tmp\`. Do not configure the service with a restricted temporary directory that prevents this access.
+Elasticsearch also requires read and write access to `/tmp`. Do not configure the service with a restricted temporary directory that prevents this access.
 
 ## 7. Create a dedicated SonarQube user
 
@@ -300,15 +300,15 @@ SonarQube must not run as the Linux root user.
 
 Create a dedicated system user:
 
-\`\`\`bash
+```bash
 sudo useradd --system --create-home --shell /bin/bash sonar
-\`\`\`
+```
 
 Create the installation directory:
 
-\`\`\`bash
+```bash
 sudo mkdir -p /opt/sonarqube
-\`\`\`
+```
 
 This user will own the SonarQube installation and its working directories.
 
@@ -318,49 +318,49 @@ Download the SonarQube Server 2026.5.5 LTA ZIP distribution from the official So
 
 Use the actual download URL provided by the official download page:
 
-\`\`\`bash
+```bash
 cd /tmp
 
 wget -O sonarqube.zip "<OFFICIAL_SONARQUBE_ZIP_DOWNLOAD_URL>"
-\`\`\`
+```
 
 Extract the archive:
 
-\`\`\`bash
+```bash
 unzip sonarqube.zip
-\`\`\`
+```
 
 The extracted directory name may include the release and build information.
 
 Move the extracted SonarQube directory to:
 
-\`\`\`text
+```text
 /opt/sonarqube
-\`\`\`
+```
 
-For example, if the extracted directory is named \`sonarqube-2026.5.5.XXXXX\`:
+For example, if the extracted directory is named `sonarqube-2026.5.5.XXXXX`:
 
-\`\`\`bash
+```bash
 sudo mv sonarqube-2026.5.5.XXXXX /opt/sonarqube
-\`\`\`
+```
 
 Replace the example directory name with the actual extracted directory name.
 
 Set ownership:
 
-\`\`\`bash
+```bash
 sudo chown -R sonar:sonar /opt/sonarqube
-\`\`\`
+```
 
 Verify:
 
-\`\`\`bash
+```bash
 ls -ld /opt/sonarqube
-\`\`\`
+```
 
 ### Why use a dedicated directory?
 
-Keeping the application under \`/opt/sonarqube\` separates the installed application from normal system files.
+Keeping the application under `/opt/sonarqube` separates the installed application from normal system files.
 
 It also makes it easier to manage the application, its configuration and its permissions.
 
@@ -368,17 +368,17 @@ It also makes it easier to manage the application, its configuration and its per
 
 Open the SonarQube configuration file:
 
-\`\`\`bash
+```bash
 sudo nano /opt/sonarqube/conf/sonar.properties
-\`\`\`
+```
 
 Find the database configuration section and configure:
 
-\`\`\`properties
+```properties
 sonar.jdbc.username=sonarqube
 sonar.jdbc.password=REPLACE_WITH_A_STRONG_PASSWORD
 sonar.jdbc.url=jdbc:postgresql://127.0.0.1:5432/sonarqube
-\`\`\`
+```
 
 Save the file.
 
@@ -391,10 +391,10 @@ The configuration tells SonarQube:
 
 Protect the configuration because it contains a database password:
 
-\`\`\`bash
+```bash
 sudo chown sonar:sonar /opt/sonarqube/conf/sonar.properties
 sudo chmod 600 /opt/sonarqube/conf/sonar.properties
-\`\`\`
+```
 
 For production, use an appropriate secrets-management approach rather than leaving credentials in broadly readable configuration files.
 
@@ -404,13 +404,13 @@ A systemd service allows Linux to manage SonarQube like other background service
 
 Create the service file:
 
-\`\`\`bash
+```bash
 sudo nano /etc/systemd/system/sonarqube.service
-\`\`\`
+```
 
 Add:
 
-\`\`\`ini
+```ini
 [Unit]
 Description=SonarQube Server
 After=network.target postgresql.service
@@ -433,52 +433,52 @@ RestartSec=10
 
 [Install]
 WantedBy=multi-user.target
-\`\`\`
+```
 
 The example uses the x86-64 startup script. If the server uses AArch64, use the architecture-specific startup directory supplied in the downloaded distribution.
 
 Reload systemd:
 
-\`\`\`bash
+```bash
 sudo systemctl daemon-reload
-\`\`\`
+```
 
 Enable SonarQube at system startup:
 
-\`\`\`bash
+```bash
 sudo systemctl enable sonarqube
-\`\`\`
+```
 
 Start SonarQube:
 
-\`\`\`bash
+```bash
 sudo systemctl start sonarqube
-\`\`\`
+```
 
 Check the service:
 
-\`\`\`bash
+```bash
 sudo systemctl status sonarqube
-\`\`\`
+```
 
 Check the logs:
 
-\`\`\`bash
+```bash
 sudo journalctl -u sonarqube -f
-\`\`\`
+```
 
 SonarQube application logs are also available under:
 
-\`\`\`text
+```text
 /opt/sonarqube/logs/
-\`\`\`
+```
 
 Important log files include:
 
-- \`sonar.log\`
-- \`web.log\`
-- \`ce.log\`
-- \`es.log\`
+- `sonar.log`
+- `web.log`
+- `ce.log`
+- `es.log`
 
 These logs help identify problems with application startup, the web server, background processing and Elasticsearch.
 
@@ -486,22 +486,22 @@ These logs help identify problems with application startup, the web server, back
 
 The default web port is:
 
-\`\`\`text
+```text
 9000
-\`\`\`
+```
 
 Open:
 
-\`\`\`text
+```text
 http://<UBUNTU_SERVER_IP>:9000
-\`\`\`
+```
 
 For the initial login, the default credentials are:
 
-\`\`\`text
+```text
 Username: admin
 Password: admin
-\`\`\`
+```
 
 SonarQube will require the initial password to be changed.
 
@@ -517,21 +517,21 @@ For production, place SonarQube behind an HTTPS-enabled reverse proxy or load ba
 
 Run:
 
-\`\`\`bash
+```bash
 sudo systemctl is-active sonarqube
-\`\`\`
+```
 
 Check the listening port:
 
-\`\`\`bash
+```bash
 sudo ss -lntp | grep 9000
-\`\`\`
+```
 
 Check the Java process:
 
-\`\`\`bash
+```bash
 ps -ef | grep -i sonarqube
-\`\`\`
+```
 
 Open the browser and confirm that the SonarQube login page loads.
 
@@ -548,13 +548,13 @@ The overall SonarQube architecture remains the same, but the operating system us
 | Task | Ubuntu | Amazon Linux 2023 |
 |---|---|---|
 | Package manager | APT | DNF |
-| Java 21 package | \`openjdk-21-jdk\` | \`java-21-amazon-corretto-devel\` |
-| PostgreSQL 16 server package | \`postgresql-16\` | \`postgresql16-server\` |
-| Install packages | \`apt install\` | \`dnf install\` |
-| Update package information | \`apt update\` | \`dnf check-update\` |
+| Java 21 package | `openjdk-21-jdk` | `java-21-amazon-corretto-devel` |
+| PostgreSQL 16 server package | `postgresql-16` | `postgresql16-server` |
+| Install packages | `apt install` | `dnf install` |
+| Update package information | `apt update` | `dnf check-update` |
 | Service manager | systemd | systemd |
 
-Amazon Linux 2023 uses DNF as its default package manager. Although the \`yum\` command remains available as a compatibility pointer, this guide uses DNF.
+Amazon Linux 2023 uses DNF as its default package manager. Although the `yum` command remains available as a compatibility pointer, this guide uses DNF.
 
 ## 14. Prepare the EC2 instance
 
@@ -571,27 +571,27 @@ Connect to the instance using SSH.
 
 Update the installed packages:
 
-\`\`\`bash
+```bash
 sudo dnf update -y
-\`\`\`
+```
 
 Install utilities:
 
-\`\`\`bash
+```bash
 sudo dnf install -y wget curl unzip
-\`\`\`
+```
 
 Check the operating system:
 
-\`\`\`bash
+```bash
 cat /etc/os-release
-\`\`\`
+```
 
 Check the architecture:
 
-\`\`\`bash
+```bash
 uname -m
-\`\`\`
+```
 
 ## 15. Install Java 21 using Amazon Corretto
 
@@ -599,33 +599,33 @@ Amazon Linux 2023 provides Amazon Corretto packages.
 
 Install the full JDK:
 
-\`\`\`bash
+```bash
 sudo dnf install -y java-21-amazon-corretto-devel
-\`\`\`
+```
 
 Verify Java:
 
-\`\`\`bash
+```bash
 java -version
-\`\`\`
+```
 
 Verify the Java compiler:
 
-\`\`\`bash
+```bash
 javac -version
-\`\`\`
+```
 
 Check the Java executable:
 
-\`\`\`bash
+```bash
 which java
-\`\`\`
+```
 
 Check the JDK installation:
 
-\`\`\`bash
+```bash
 ls -l /usr/lib/jvm/
-\`\`\`
+```
 
 Java 21 is required here to run the native SonarQube Server installation.
 
@@ -635,15 +635,15 @@ Remember that the Java runtime used by SonarQube is separate from the Java versi
 
 Install the PostgreSQL server and client packages:
 
-\`\`\`bash
+```bash
 sudo dnf install -y postgresql16 postgresql16-server
-\`\`\`
+```
 
 Check the client version:
 
-\`\`\`bash
+```bash
 psql --version
-\`\`\`
+```
 
 ### 16.1 Initialize the PostgreSQL database cluster
 
@@ -651,29 +651,29 @@ Unlike some Ubuntu installations, the Red Hat-family installation process requir
 
 Run:
 
-\`\`\`bash
+```bash
 sudo postgresql-setup --initdb
-\`\`\`
+```
 
 This creates the initial PostgreSQL database cluster and its configuration files.
 
 Enable and start PostgreSQL:
 
-\`\`\`bash
+```bash
 sudo systemctl enable --now postgresql
-\`\`\`
+```
 
 Check the service:
 
-\`\`\`bash
+```bash
 sudo systemctl status postgresql
-\`\`\`
+```
 
 Check the installed PostgreSQL version:
 
-\`\`\`bash
+```bash
 sudo -u postgres psql -c "SELECT version();"
-\`\`\`
+```
 
 **Important:** Initialize the database cluster only when it has not already been initialized. Do not run initialization commands against an existing database containing data.
 
@@ -681,45 +681,45 @@ sudo -u postgres psql -c "SELECT version();"
 
 Open PostgreSQL:
 
-\`\`\`bash
+```bash
 sudo -u postgres psql
-\`\`\`
+```
 
 Create the database user:
 
-\`\`\`sql
+```sql
 CREATE USER sonarqube WITH ENCRYPTED PASSWORD 'REPLACE_WITH_A_STRONG_PASSWORD';
-\`\`\`
+```
 
 Create the database:
 
-\`\`\`sql
+```sql
 CREATE DATABASE sonarqube OWNER sonarqube;
-\`\`\`
+```
 
 Exit:
 
-\`\`\`sql
+```sql
 \\q
-\`\`\`
+```
 
 Test the connection:
 
-\`\`\`bash
+```bash
 psql -h 127.0.0.1 -U sonarqube -d sonarqube
-\`\`\`
+```
 
 Verify:
 
-\`\`\`sql
+```sql
 SELECT current_database(), current_user;
-\`\`\`
+```
 
 Exit:
 
-\`\`\`sql
+```sql
 \\q
-\`\`\`
+```
 
 The same database principles apply on Ubuntu and Amazon Linux:
 
@@ -734,43 +734,43 @@ SonarQube includes Elasticsearch, so a separate Elasticsearch installation is no
 
 Create the kernel configuration:
 
-\`\`\`bash
+```bash
 sudo nano /etc/sysctl.d/99-sonarqube.conf
-\`\`\`
+```
 
 Add:
 
-\`\`\`text
+```text
 vm.max_map_count=524288
 fs.file-max=131072
-\`\`\`
+```
 
 Apply the configuration:
 
-\`\`\`bash
+```bash
 sudo sysctl --system
-\`\`\`
+```
 
 Verify:
 
-\`\`\`bash
+```bash
 sysctl vm.max_map_count
 sysctl fs.file-max
-\`\`\`
+```
 
 The minimum values should be:
 
-\`\`\`text
+```text
 vm.max_map_count = 524288
 fs.file-max = 131072
-\`\`\`
+```
 
 The SonarQube systemd service will also need:
 
-\`\`\`text
+```text
 LimitNOFILE=131072
 LimitNPROC=8192
-\`\`\`
+```
 
 These limits are important because Elasticsearch creates many files and threads during its operation.
 
@@ -778,15 +778,15 @@ These limits are important because Elasticsearch creates many files and threads 
 
 Create the dedicated user:
 
-\`\`\`bash
+```bash
 sudo useradd --system --create-home --shell /bin/bash sonar
-\`\`\`
+```
 
 Create the installation directory:
 
-\`\`\`bash
+```bash
 sudo mkdir -p /opt/sonarqube
-\`\`\`
+```
 
 The SonarQube application must run as this dedicated user, not as root.
 
@@ -796,66 +796,66 @@ Download the SonarQube Server 2026.5.5 LTA ZIP distribution from the official So
 
 Example:
 
-\`\`\`bash
+```bash
 cd /tmp
 
 wget -O sonarqube.zip "<OFFICIAL_SONARQUBE_ZIP_DOWNLOAD_URL>"
-\`\`\`
+```
 
 Extract the archive:
 
-\`\`\`bash
+```bash
 unzip sonarqube.zip
-\`\`\`
+```
 
 Move the extracted directory to:
 
-\`\`\`text
+```text
 /opt/sonarqube
-\`\`\`
+```
 
 For example:
 
-\`\`\`bash
+```bash
 sudo mv sonarqube-2026.5.5.XXXXX /opt/sonarqube
-\`\`\`
+```
 
 Replace the example directory name with the actual extracted directory name.
 
 Set the correct ownership:
 
-\`\`\`bash
+```bash
 sudo chown -R sonar:sonar /opt/sonarqube
-\`\`\`
+```
 
 Verify:
 
-\`\`\`bash
+```bash
 ls -ld /opt/sonarqube
-\`\`\`
+```
 
 ## 21. Configure the SonarQube database connection
 
 Open:
 
-\`\`\`bash
+```bash
 sudo nano /opt/sonarqube/conf/sonar.properties
-\`\`\`
+```
 
 Configure:
 
-\`\`\`properties
+```properties
 sonar.jdbc.username=sonarqube
 sonar.jdbc.password=REPLACE_WITH_A_STRONG_PASSWORD
 sonar.jdbc.url=jdbc:postgresql://127.0.0.1:5432/sonarqube
-\`\`\`
+```
 
 Protect the configuration:
 
-\`\`\`bash
+```bash
 sudo chown sonar:sonar /opt/sonarqube/conf/sonar.properties
 sudo chmod 600 /opt/sonarqube/conf/sonar.properties
-\`\`\`
+```
 
 The configuration is the same as Ubuntu because the SonarQube application and PostgreSQL JDBC connection properties do not change based on the Linux distribution.
 
@@ -863,13 +863,13 @@ The configuration is the same as Ubuntu because the SonarQube application and Po
 
 Create:
 
-\`\`\`bash
+```bash
 sudo nano /etc/systemd/system/sonarqube.service
-\`\`\`
+```
 
 Add:
 
-\`\`\`ini
+```ini
 [Unit]
 Description=SonarQube Server
 After=network.target postgresql.service
@@ -892,45 +892,45 @@ RestartSec=10
 
 [Install]
 WantedBy=multi-user.target
-\`\`\`
+```
 
 The example uses the x86-64 startup script. Select the architecture-specific startup directory if the EC2 instance uses AArch64.
 
 Reload systemd:
 
-\`\`\`bash
+```bash
 sudo systemctl daemon-reload
-\`\`\`
+```
 
 Enable the service:
 
-\`\`\`bash
+```bash
 sudo systemctl enable sonarqube
-\`\`\`
+```
 
 Start SonarQube:
 
-\`\`\`bash
+```bash
 sudo systemctl start sonarqube
-\`\`\`
+```
 
 Check the service:
 
-\`\`\`bash
+```bash
 sudo systemctl status sonarqube
-\`\`\`
+```
 
 Follow the logs:
 
-\`\`\`bash
+```bash
 sudo journalctl -u sonarqube -f
-\`\`\`
+```
 
 SonarQube application logs:
 
-\`\`\`text
+```text
 /opt/sonarqube/logs/
-\`\`\`
+```
 
 ## 23. Configure EC2 security group access
 
@@ -952,27 +952,27 @@ For a production environment, use HTTPS through a reverse proxy or load balancer
 
 Check the service:
 
-\`\`\`bash
+```bash
 sudo systemctl is-active sonarqube
-\`\`\`
+```
 
 Check the listening port:
 
-\`\`\`bash
+```bash
 sudo ss -lntp | grep 9000
-\`\`\`
+```
 
 Check PostgreSQL:
 
-\`\`\`bash
+```bash
 sudo systemctl is-active postgresql
-\`\`\`
+```
 
 Open:
 
-\`\`\`text
+```text
 http://<EC2_PUBLIC_IP>:9000
-\`\`\`
+```
 
 Complete the initial login and password change.
 
@@ -990,7 +990,7 @@ A scanner must execute in the build environment and submit the analysis results 
 
 For a Maven project, the workflow is:
 
-\`\`\`text
+```text
 GitHub
    |
    v
@@ -1013,7 +1013,7 @@ SonarQube Server
    |
    v
 Quality Gate Evaluation
-\`\`\`
+```
 
 The scanner and SonarQube Server have different responsibilities:
 
@@ -1027,12 +1027,12 @@ For Maven projects, use the SonarScanner for Maven.
 
 The analysis command follows this pattern:
 
-\`\`\`bash
+```bash
 mvn clean verify \\
   org.sonarsource.scanner.maven:sonar-maven-plugin:<PINNED_PLUGIN_VERSION>:sonar
-\`\`\`
+```
 
-Replace \`<PINNED_PLUGIN_VERSION>\` with the scanner plugin version selected and tested for the environment.
+Replace `<PINNED_PLUGIN_VERSION>` with the scanner plugin version selected and tested for the environment.
 
 Pinning the plugin version helps make builds repeatable instead of allowing an unexpected plugin update to change the build environment.
 
@@ -1046,21 +1046,21 @@ Do not use a System Administrator account or token for routine Jenkins analysis.
 
 For a local shell test, provide the token through an environment variable:
 
-\`\`\`bash
+```bash
 export SONAR_TOKEN="YOUR_SONAR_TOKEN"
-\`\`\`
+```
 
 Then run the Maven scanner command.
 
-The token must not be committed to GitHub or stored directly in a \`pom.xml\` file.
+The token must not be committed to GitHub or stored directly in a `pom.xml` file.
 
 The current scanner authentication property is:
 
-\`\`\`text
+```text
 sonar.token
-\`\`\`
+```
 
-The older \`sonar.login\` and \`sonar.password\` parameters are deprecated.
+The older `sonar.login` and `sonar.password` parameters are deprecated.
 
 ## 27. Generate code coverage using JaCoCo
 
@@ -1070,29 +1070,29 @@ JaCoCo is responsible for measuring coverage during test execution and generatin
 
 A typical Maven JaCoCo report is generated at:
 
-\`\`\`text
+```text
 target/site/jacoco/jacoco.xml
-\`\`\`
+```
 
 Configure the SonarQube coverage report path when needed:
 
-\`\`\`properties
+```properties
 sonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
-\`\`\`
+```
 
 The Maven build must be configured to generate the report before SonarScanner runs.
 
 Run:
 
-\`\`\`bash
+```bash
 mvn clean verify
-\`\`\`
+```
 
 Then confirm that the report exists:
 
-\`\`\`bash
+```bash
 ls -l target/site/jacoco/jacoco.xml
-\`\`\`
+```
 
 Run the SonarScanner analysis after the report has been generated.
 
@@ -1102,9 +1102,9 @@ Run the SonarScanner analysis after the report has been generated.
 
 Install the Jenkins plugin:
 
-\`\`\`text
+```text
 SonarQube Scanner for Jenkins
-\`\`\`
+```
 
 This plugin provides Jenkins integration, including server configuration, Pipeline steps and Quality Gate handling.
 
@@ -1114,7 +1114,7 @@ It is different from the SonarScanner for Maven, which performs the actual Maven
 
 Open:
 
-\`\`\`text
+```text
 Manage Jenkins
     |
     v
@@ -1122,17 +1122,17 @@ System
     |
     v
 SonarQube servers
-\`\`\`
+```
 
 Add a SonarQube server configuration.
 
 Example:
 
-\`\`\`text
+```text
 Name: My SonarQube Server
 Server URL: http://<SONARQUBE_SERVER_IP>:9000
 Server authentication token: Jenkins credential
-\`\`\`
+```
 
 Store the token in Jenkins Credentials as a secret rather than writing it directly in a job or Jenkinsfile.
 
@@ -1142,9 +1142,9 @@ Open the SonarQube administration settings and create a webhook.
 
 Use:
 
-\`\`\`text
+```text
 https://<JENKINS-DOMAIN>/sonarqube-webhook/
-\`\`\`
+```
 
 The trailing slash is required.
 
@@ -1158,7 +1158,7 @@ For a private AWS deployment, ensure that the security groups and network routes
 
 A Declarative Pipeline can run analysis using:
 
-\`\`\`groovy
+```groovy
 pipeline {
     agent any
 
@@ -1183,7 +1183,7 @@ pipeline {
         }
     }
 }
-\`\`\`
+```
 
 Replace the plugin version placeholder with the pinned version configured for the project.
 
@@ -1193,14 +1193,14 @@ Replace the plugin version placeholder with the pinned version configured for th
 2. Maven compiles the application and runs configured tests.
 3. JaCoCo generates the coverage report when configured.
 4. SonarScanner for Maven analyzes the project.
-5. \`withSonarQubeEnv\` supplies the configured SonarQube environment.
+5. `withSonarQubeEnv` supplies the configured SonarQube environment.
 6. The analysis report is submitted to SonarQube.
 7. SonarQube processes the analysis and evaluates the Quality Gate.
 8. The webhook notifies Jenkins when the result is available.
-9. \`waitForQualityGate\` retrieves the result.
-10. If \`abortPipeline: true\` is configured, Jenkins aborts the pipeline when the Quality Gate is not successful.
+9. `waitForQualityGate` retrieves the result.
+10. If `abortPipeline: true` is configured, Jenkins aborts the pipeline when the Quality Gate is not successful.
 
-The \`waitForQualityGate\` step does not require a Jenkins executor while it waits.
+The `waitForQualityGate` step does not require a Jenkins executor while it waits.
 
 **Important:** Running the scanner does not automatically guarantee that Jenkins will fail when the Quality Gate fails. Jenkins must explicitly wait for and act on the Quality Gate result.
 
@@ -1214,9 +1214,9 @@ The \`waitForQualityGate\` step does not require a Jenkins executor while it wai
 
 **Symptoms:**
 
-\`\`\`bash
+```bash
 sudo systemctl status sonarqube
-\`\`\`
+```
 
 The service shows a failure or exits shortly after starting.
 
@@ -1224,28 +1224,28 @@ The service shows a failure or exits shortly after starting.
 
 Check the service logs:
 
-\`\`\`bash
+```bash
 sudo journalctl -u sonarqube -n 100
-\`\`\`
+```
 
 Check SonarQube logs:
 
-\`\`\`bash
+```bash
 sudo ls -l /opt/sonarqube/logs/
-\`\`\`
+```
 
 Check Java:
 
-\`\`\`bash
+```bash
 java -version
-\`\`\`
+```
 
 Check the Linux prerequisites:
 
-\`\`\`bash
+```bash
 sysctl vm.max_map_count
 sysctl fs.file-max
-\`\`\`
+```
 
 **Possible root causes:**
 
@@ -1259,9 +1259,9 @@ sysctl fs.file-max
 
 **Resolution:** Correct the specific configuration or resource issue identified in the logs, then restart the service.
 
-\`\`\`bash
+```bash
 sudo systemctl restart sonarqube
-\`\`\`
+```
 
 **Why it matters:** A service failure is a symptom, not a root cause. Checking the application and Elasticsearch logs helps identify the actual problem.
 
@@ -1271,27 +1271,27 @@ sudo systemctl restart sonarqube
 
 **Investigation:**
 
-\`\`\`bash
+```bash
 sysctl vm.max_map_count
-\`\`\`
+```
 
 If the value is lower than required, update the persistent kernel configuration:
 
-\`\`\`text
+```text
 vm.max_map_count=524288
-\`\`\`
+```
 
 Apply:
 
-\`\`\`bash
+```bash
 sudo sysctl --system
-\`\`\`
+```
 
 Check the Elasticsearch log:
 
-\`\`\`bash
+```bash
 sudo tail -n 100 /opt/sonarqube/logs/es.log
-\`\`\`
+```
 
 Also verify that the service has sufficient open-file and thread limits.
 
@@ -1305,7 +1305,7 @@ Also verify that the service has sufficient open-file and thread limits.
 
 **Possible symptoms:**
 
-- Database connection errors in \`sonar.log\`.
+- Database connection errors in `sonar.log`.
 - Authentication failures.
 - Connection refused.
 - SonarQube startup failure.
@@ -1314,21 +1314,21 @@ Also verify that the service has sufficient open-file and thread limits.
 
 Check PostgreSQL:
 
-\`\`\`bash
+```bash
 sudo systemctl status postgresql
-\`\`\`
+```
 
 Test the database connection:
 
-\`\`\`bash
+```bash
 psql -h 127.0.0.1 -U sonarqube -d sonarqube
-\`\`\`
+```
 
 Review the configuration:
 
-\`\`\`bash
+```bash
 sudo nano /opt/sonarqube/conf/sonar.properties
-\`\`\`
+```
 
 Confirm that the username, password, database name and JDBC URL match the PostgreSQL configuration.
 
@@ -1350,15 +1350,15 @@ Confirm that the username, password, database name and JDBC URL match the Postgr
 
 Check the listening port:
 
-\`\`\`bash
+```bash
 sudo ss -lntp | grep 9000
-\`\`\`
+```
 
 Check the service:
 
-\`\`\`bash
+```bash
 sudo systemctl status sonarqube
-\`\`\`
+```
 
 For AWS EC2, check the security group inbound rules.
 
@@ -1381,17 +1381,17 @@ Do not solve the issue by opening all ports to the public internet.
 
 Check whether the JaCoCo report exists:
 
-\`\`\`bash
+```bash
 ls -l target/site/jacoco/jacoco.xml
-\`\`\`
+```
 
 Check whether the report was generated before the scanner executed.
 
 Check the configured property:
 
-\`\`\`properties
+```properties
 sonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
-\`\`\`
+```
 
 **Possible root causes:**
 
@@ -1414,8 +1414,8 @@ sonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
 Check:
 
 - Whether the SonarQube Scanner for Jenkins plugin is installed.
-- Whether \`withSonarQubeEnv\` wraps the analysis step.
-- Whether \`waitForQualityGate\` is configured.
+- Whether `withSonarQubeEnv` wraps the analysis step.
+- Whether `waitForQualityGate` is configured.
 - Whether the SonarQube webhook URL is correct.
 - Whether the trailing slash is present.
 - Whether SonarQube can reach Jenkins.
@@ -1425,7 +1425,7 @@ Check:
 - Webhook is missing.
 - Webhook URL is incorrect.
 - Network connectivity is blocked.
-- Pipeline does not call \`waitForQualityGate\`.
+- Pipeline does not call `waitForQualityGate`.
 
 **Resolution:** Correct the webhook and Pipeline configuration, then execute a new analysis.
 
@@ -1466,57 +1466,57 @@ Useful Linux commands for ongoing administration:
 
 Check SonarQube:
 
-\`\`\`bash
+```bash
 sudo systemctl status sonarqube
-\`\`\`
+```
 
 Restart SonarQube:
 
-\`\`\`bash
+```bash
 sudo systemctl restart sonarqube
-\`\`\`
+```
 
 Stop SonarQube:
 
-\`\`\`bash
+```bash
 sudo systemctl stop sonarqube
-\`\`\`
+```
 
 Check PostgreSQL:
 
-\`\`\`bash
+```bash
 sudo systemctl status postgresql
-\`\`\`
+```
 
 Check disk space:
 
-\`\`\`bash
+```bash
 df -h
-\`\`\`
+```
 
 Check memory:
 
-\`\`\`bash
+```bash
 free -h
-\`\`\`
+```
 
 Check listening ports:
 
-\`\`\`bash
+```bash
 sudo ss -lntp
-\`\`\`
+```
 
 Follow SonarQube logs:
 
-\`\`\`bash
+```bash
 sudo tail -f /opt/sonarqube/logs/sonar.log
-\`\`\`
+```
 
 Follow Elasticsearch logs:
 
-\`\`\`bash
+```bash
 sudo tail -f /opt/sonarqube/logs/es.log
-\`\`\`
+```
 
 ---
 
@@ -1532,8 +1532,8 @@ sudo tail -f /opt/sonarqube/logs/es.log
 8. SonarQube uses port 9000 by default.
 9. JaCoCo generates Java coverage reports; SonarQube imports them.
 10. Jenkins coordinates the build, analysis and Quality Gate workflow.
-11. \`withSonarQubeEnv\` prepares the SonarQube environment for analysis.
-12. \`waitForQualityGate\` allows Jenkins to wait for the analysis result.
+11. `withSonarQubeEnv` prepares the SonarQube environment for analysis.
+12. `waitForQualityGate` allows Jenkins to wait for the analysis result.
 13. A SonarQube webhook is required for Jenkins Quality Gate notification.
 14. A successful scanner execution does not automatically mean that the Quality Gate passed.
 15. ZIP installation remains available in the current release but is deprecated for future removal.
