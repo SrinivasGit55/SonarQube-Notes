@@ -392,8 +392,8 @@ The configuration tells SonarQube:
 Protect the configuration because it contains a database password:
 
 ```bash
-sudo chown sonar:sonar /opt/sonarqube/conf/sonar.properties
-sudo chmod 600 /opt/sonarqube/conf/sonar.properties
+sudo chown sonar:sonar /opt/sonarqube/sonarqube-26.11.0.134175/conf/sonar.properties
+sudo chmod 600 /opt/sonarqube/sonarqube-26.11.0.134175/conf/sonar.properties
 ```
 
 For production, use an appropriate secrets-management approach rather than leaving credentials in broadly readable configuration files.
