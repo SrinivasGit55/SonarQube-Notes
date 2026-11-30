@@ -199,7 +199,7 @@ Elasticsearch does not replace PostgreSQL.
 
 The following is a simplified representation of the architecture:
 
-\`\`\`text
+```text
               Developer
                   |
                   | Push source code
@@ -239,7 +239,7 @@ The following is a simplified representation of the architecture:
           |               |
           v               v
      Next Stage      Stop Pipeline
-\`\`\`
+```
 
 The actual architecture can vary depending on the deployment and integration configuration.
 
@@ -257,16 +257,16 @@ A bug is a problem in the application code that may cause incorrect behavior or 
 
 A Java application divides one number by another without checking whether the denominator is zero.
 
-\`\`\`java
+```java
 public class Calculator {
 
     public int divide(int a, int b) {
         return a / b;
     }
 }
-\`\`\`
+```
 
-If \`b\` is zero, the application can throw an \`ArithmeticException\`.
+If `b` is zero, the application can throw an `ArithmeticException`.
 
 SonarQube may identify this type of coding problem.
 
@@ -285,10 +285,10 @@ Examples include:
 
 Consider an application that directly combines user input with a SQL query.
 
-\`\`\`java
+```java
 String query =
     "SELECT * FROM users WHERE username = '" + username + "'";
-\`\`\`
+```
 
 If user input is not handled safely, an attacker may manipulate the query.
 
@@ -561,9 +561,9 @@ SonarQube can display this coverage information after importing the JaCoCo repor
 
 For Java projects, the commonly used report property is:
 
-\`\`\`properties
+```properties
 sonar.coverage.jacoco.xmlReportPaths
-\`\`\`
+```
 
 The configured path must point to the generated JaCoCo XML report.
 
@@ -602,18 +602,18 @@ It understands Maven project configuration and can perform SonarQube analysis as
 
 A typical command pattern is:
 
-\`\`\`bash
+```bash
 mvn clean verify \\
   org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
-\`\`\`
+```
 
 Conceptually:
 
-- \`clean\` removes previous build output.
-- \`verify\` executes the configured Maven lifecycle through the verify phase.
-- \`sonar-maven-plugin:sonar\` triggers SonarQube analysis.
+- `clean` removes previous build output.
+- `verify` executes the configured Maven lifecycle through the verify phase.
+- `sonar-maven-plugin:sonar` triggers SonarQube analysis.
 
-The \`verify\` phase does not automatically guarantee that integration tests are executed. Integration test execution must be configured in the Maven project, commonly using Maven Failsafe.
+The `verify` phase does not automatically guarantee that integration tests are executed. Integration test execution must be configured in the Maven project, commonly using Maven Failsafe.
 
 ### 8.3 Authentication
 
@@ -625,9 +625,9 @@ The token should be stored securely, such as in Jenkins Credentials, and supplie
 
 The commonly used parameter is:
 
-\`\`\`properties
+```properties
 sonar.token
-\`\`\`
+```
 
 Avoid storing tokens directly in source code, Git repositories, or publicly visible configuration files.
 
@@ -684,11 +684,11 @@ Avoid using a SonarQube System Administrator account for normal Jenkins analysis
 
 ### 9.4 Jenkins Pipeline Integration
 
-A Jenkins Declarative Pipeline can use \`withSonarQubeEnv\` to execute analysis with the configured SonarQube server.
+A Jenkins Declarative Pipeline can use `withSonarQubeEnv` to execute analysis with the configured SonarQube server.
 
 Example:
 
-\`\`\`groovy
+```groovy
 stage('SonarQube Analysis') {
     steps {
         withSonarQubeEnv('My SonarQube Server') {
@@ -696,11 +696,11 @@ stage('SonarQube Analysis') {
         }
     }
 }
-\`\`\`
+```
 
 After analysis, the pipeline can wait for the Quality Gate result:
 
-\`\`\`groovy
+```groovy
 stage('Quality Gate') {
     steps {
         timeout(time: 1, unit: 'HOURS') {
@@ -708,13 +708,13 @@ stage('Quality Gate') {
         }
     }
 }
-\`\`\`
+```
 
 The SonarQube server must also be configured with the Jenkins webhook endpoint:
 
-\`\`\`text
+```text
 https://<JENKINS-DOMAIN>/sonarqube-webhook/
-\`\`\`
+```
 
 The trailing slash is required.
 
@@ -725,10 +725,10 @@ The trailing slash is required.
 3. SonarQube evaluates the Quality Gate.
 4. SonarQube sends a webhook notification to Jenkins.
 5. Jenkins receives the Quality Gate result.
-6. \`waitForQualityGate\` returns the result to the Pipeline.
+6. `waitForQualityGate` returns the result to the Pipeline.
 7. The Pipeline continues or aborts according to the result and configuration.
 
-The \`waitForQualityGate\` step waits for the result without holding a Jenkins executor during the wait.
+The `waitForQualityGate` step waits for the result without holding a Jenkins executor during the wait.
 
 **Important:** Running analysis does not automatically mean Jenkins will fail the build when a Quality Gate fails. Jenkins must be configured to receive and act on the Quality Gate result.
 
@@ -761,7 +761,7 @@ A real-world CI/CD workflow may include several tools that perform different res
 
 ### Example Workflow
 
-\`\`\`text
+```text
 Developer
     |
     v
@@ -809,7 +809,7 @@ Quality Gate
               |
               v
         Production Deployment
-\`\`\`
+```
 
 This is an example workflow, not a mandatory sequence for every organization.
 
@@ -887,7 +887,7 @@ Maven tests execute successfully, but SonarQube displays zero coverage.
 
 **Investigation**
 
-Check whether JaCoCo generated its XML report and confirm that the configured \`sonar.coverage.jacoco.xmlReportPaths\` property points to the correct location.
+Check whether JaCoCo generated its XML report and confirm that the configured `sonar.coverage.jacoco.xmlReportPaths` property points to the correct location.
 
 **Resolution**
 
@@ -1013,8 +1013,8 @@ A practical quality improvement strategy should prevent new problems while allow
 | JaCoCo | Measures Java code coverage |
 | SonarScanner for Maven | Performs analysis for Maven projects |
 | SonarQube Scanner for Jenkins | Integrates SonarQube with Jenkins |
-| \`withSonarQubeEnv\` | Executes analysis using a configured SonarQube server |
-| \`waitForQualityGate\` | Waits for the Quality Gate result in Jenkins |
+| `withSonarQubeEnv` | Executes analysis using a configured SonarQube server |
+| `waitForQualityGate` | Waits for the Quality Gate result in Jenkins |
 
 ---
 
