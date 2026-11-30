@@ -369,7 +369,7 @@ It also makes it easier to manage the application, its configuration and its per
 Open the SonarQube configuration file:
 
 ```bash
-sudo nano /opt/sonarqube/conf/sonar.properties
+sudo vi /opt/sonarqube/sonarqube-26.11.0.134175/conf/sonar.properties
 ```
 
 Find the database configuration section and configure:
